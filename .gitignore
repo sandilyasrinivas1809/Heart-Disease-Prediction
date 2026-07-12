@@ -222,6 +222,7 @@ __marimo__/
 *.xlsx
 *.csv
 *.docx
+*.png
 
 # MLflow local tracking store
 mlruns/
