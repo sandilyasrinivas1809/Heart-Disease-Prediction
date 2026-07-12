@@ -12,7 +12,7 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 | 4 | Model packaging & reproducibility | ✅ Done |
 | 5 | CI/CD pipeline & automated testing | ✅ Done |
 | 6 | Model containerization (Docker + API) | ✅ Done |
-| 7 | Production deployment (Kubernetes) | ⏳ Planned |
+| 7 | Production deployment (Kubernetes) | ✅ Done |
 | 8 | Monitoring & logging | ⏳ Planned |
 | 9 | Documentation & reporting | ⏳ Planned |
 
@@ -37,6 +37,7 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 ├── main.py                    # entry point: download data + train models
 ├── sample_input.json          # example patient record for inference
 ├── mlflow.db / mlruns/        # local MLflow tracking store (generated, not committed)
+├── k8s/                       # Kubernetes manifests (deployment + LoadBalancer service)
 ├── Dockerfile                 # serving container (python:3.12-slim + API + model)
 ├── requirements-api.txt       # minimal serving dependencies for the image
 └── requirements.txt           # pinned dependencies (full dev/training stack)
@@ -130,6 +131,37 @@ levels) — malformed records get a `422` with field-level errors. All
 requests are logged with status and latency. The image installs only the
 slim serving stack (`requirements-api.txt`), copies the inference code
 and the trained pipeline, and runs as a non-root user.
+
+## Kubernetes deployment
+
+Deployed to local Kubernetes (Docker Desktop; the manifests work on any
+cluster — for a cloud cluster, push the image to a registry and update
+the image reference).
+
+```bash
+docker build -t heart-disease-api .   # image must exist in the local cache
+kubectl apply -f k8s/
+kubectl rollout status deployment/heart-disease-api
+```
+
+What the manifests provide:
+
+- **`k8s/deployment.yaml`** — 2 replicas, liveness + readiness probes on
+  `/health`, and CPU/memory requests and limits
+- **`k8s/service.yaml`** — `type: LoadBalancer` exposing port 80 →
+  container port 8000; Docker Desktop binds it to `localhost`
+
+Verify:
+
+```bash
+kubectl get pods,svc -l app=heart-disease-api
+curl -X POST http://localhost/predict \
+  -H "Content-Type: application/json" -d @sample_input.json
+```
+
+Self-healing: deleting a pod (`kubectl delete pod <name>`) causes the
+ReplicaSet to recreate it immediately while the second replica keeps
+serving traffic.
 
 ## Testing & CI/CD
 
