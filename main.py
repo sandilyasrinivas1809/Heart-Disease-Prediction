@@ -11,8 +11,8 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent / "src"))
 
-from data_loader import download_dataset
-from train import main as train_main
+from src.data_loader import download_dataset
+from src.train import main as train_main
 
 if __name__ == "__main__":
     download_dataset()
