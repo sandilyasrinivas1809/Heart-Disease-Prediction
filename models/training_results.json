@@ -12,7 +12,8 @@
       "recall": 0.8928571428571429,
       "f1": 0.8620689655172413,
       "roc_auc": 0.958874458874459
-    }
+    },
+    "mlflow_run_id": "60937d65437b4f8db7082623f71e8d3e"
   },
   "random_forest": {
     "cv_roc_auc": 0.9019492584709976,
@@ -27,7 +28,12 @@
       "recall": 0.8928571428571429,
       "f1": 0.847457627118644,
       "roc_auc": 0.948051948051948
-    }
+    },
+    "mlflow_run_id": "03a00d11520845d9a7450ebf30aeaf07"
   },
-  "selected_model": "logistic_regression"
+  "selected_model": "logistic_regression",
+  "registered_model": {
+    "name": "heart-disease-classifier",
+    "version": 1
+  }
 }
