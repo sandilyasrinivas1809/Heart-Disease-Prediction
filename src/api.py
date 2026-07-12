@@ -4,6 +4,7 @@ Exposes:
     GET  /         — service info
     GET  /health   — liveness/readiness probe (used by Docker/Kubernetes)
     POST /predict  — JSON patient record in, prediction + confidence out
+    GET  /metrics  — Prometheus metrics (request counts/latency, prediction distribution)
 
 Run locally:
     uvicorn api:app --app-dir src --reload
@@ -15,10 +16,23 @@ import time
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field
 
 from predict import load_pipeline, predict
+
+REQUEST_COUNT = Counter(
+    "api_requests_total", "Total API requests", ["method", "path", "status"]
+)
+REQUEST_LATENCY = Histogram(
+    "api_request_duration_seconds", "API request latency in seconds", ["method", "path"]
+)
+PREDICTION_COUNT = Counter(
+    "model_predictions_total",
+    "Predictions served, by predicted label (watch for distribution drift)",
+    ["label"],
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -82,12 +96,21 @@ app = FastAPI(
 async def log_requests(request: Request, call_next):
     start = time.perf_counter()
     response = await call_next(request)
-    duration_ms = (time.perf_counter() - start) * 1000
+    duration = time.perf_counter() - start
     logger.info(
         "%s %s -> %d (%.1f ms)",
-        request.method, request.url.path, response.status_code, duration_ms,
+        request.method, request.url.path, response.status_code, duration * 1000,
     )
+    REQUEST_COUNT.labels(
+        method=request.method, path=request.url.path, status=response.status_code
+    ).inc()
+    REQUEST_LATENCY.labels(method=request.method, path=request.url.path).observe(duration)
     return response
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.get("/")
@@ -106,4 +129,5 @@ def predict_endpoint(record: PatientRecord) -> PredictionResponse:
     logger.info(
         "prediction=%d probability=%.4f", result["prediction"], result["probability_disease"]
     )
+    PREDICTION_COUNT.labels(label=result["label"]).inc()
     return PredictionResponse(**result)

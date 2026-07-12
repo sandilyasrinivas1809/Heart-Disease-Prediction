@@ -44,3 +44,12 @@ def test_predict_invalid_category_is_rejected(client, sample_patient):
 def test_predict_out_of_range_value_is_rejected(client, sample_patient):
     response = client.post("/predict", json={**sample_patient, "age": -3})
     assert response.status_code == 422
+
+
+def test_metrics_endpoint_exposes_request_and_prediction_counters(client, sample_patient):
+    client.post("/predict", json=sample_patient)
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "api_requests_total" in response.text
+    assert "api_request_duration_seconds" in response.text
+    assert "model_predictions_total" in response.text

@@ -1,0 +1,31 @@
+# API + monitoring stack: docker compose up -d
+# API:        http://localhost:8000  (docs at /docs, metrics at /metrics)
+# Prometheus: http://localhost:9090
+# Grafana:    http://localhost:3000  (admin/admin, dashboard pre-provisioned)
+services:
+  api:
+    build: .
+    image: heart-disease-api:latest
+    ports:
+      - "8000:8000"
+
+  prometheus:
+    image: prom/prometheus:v3.9.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:12.3.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
