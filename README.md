@@ -8,8 +8,8 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 |---|------|--------|
 | 1 | Data acquisition & EDA | ✅ Done |
 | 2 | Feature engineering & model development | ✅ Done |
-| 3 | Experiment tracking (MLflow) | ⏳ Planned |
-| 4 | Model packaging & reproducibility | ⏳ Planned |
+| 3 | Experiment tracking (MLflow) | ✅ Done |
+| 4 | Model packaging & reproducibility | ✅ Done |
 | 5 | CI/CD pipeline & automated testing | ⏳ Planned |
 | 6 | Model containerization (Docker + API) | ⏳ Planned |
 | 7 | Production deployment (Kubernetes) | ⏳ Planned |
@@ -25,12 +25,15 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 ├── src/
 │   ├── data_loader.py         # dataset download script + load/binarize helpers
 │   ├── preprocess.py          # reusable sklearn preprocessing pipeline
-│   └── train.py               # model training, tuning, and evaluation
+│   ├── train.py               # training, tuning, evaluation + MLflow logging
+│   └── predict.py             # inference module: load pipeline, predict from JSON
 ├── models/
 │   ├── heart_disease_pipeline.joblib   # best pipeline (preprocessing + model)
-│   └── training_results.json           # tuned params and metrics per model
+│   └── training_results.json           # tuned params, metrics, registry info
 ├── reports/figures/           # EDA and evaluation plots
 ├── main.py                    # entry point: download data + train models
+├── sample_input.json          # example patient record for inference
+├── mlflow.db / mlruns/        # local MLflow tracking store (generated, not committed)
 └── requirements.txt           # pinned dependencies
 ```
 
@@ -62,6 +65,44 @@ python src/train.py           # train, tune, evaluate, save best pipeline
 ```
 
 Explore the data analysis in `notebooks/01_eda.ipynb` (executed outputs are committed).
+
+Run inference on a patient record (raw JSON in, prediction + confidence out):
+
+```bash
+python src/predict.py --file sample_input.json
+# [{"prediction": 0, "label": "no disease", "probability_disease": 0.1721}]
+```
+
+## Experiment tracking (MLflow)
+
+Every training run is tracked in a local MLflow store (SQLite backend so the
+Model Registry works). Each model gets its own run logging:
+
+- **Parameters** — tuned hyperparameters, CV folds/scoring, split settings
+- **Metrics** — cross-validated ROC-AUC plus test accuracy, precision, recall, F1, ROC-AUC
+- **Artifacts** — confusion matrix + ROC curve plot, full grid-search results CSV, and the fitted pipeline (MLflow model format with input example/signature)
+
+The winning model is registered in the Model Registry as
+`heart-disease-classifier`, giving versioned models across retraining runs.
+
+Browse the runs:
+
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+# open http://127.0.0.1:5000
+```
+
+## Model packaging & reproducibility
+
+- The final artifact `models/heart_disease_pipeline.joblib` is the **entire
+  pipeline** (imputation → scaling/encoding → model), so raw patient records
+  are valid input at inference time — no separate preprocessing step to keep in sync.
+- The same pipeline is also saved in **MLflow model format** (with signature
+  and input example) under each run and in the registry.
+- `src/predict.py` is the single reusable inference entry point (used later by the serving API).
+- `requirements.txt` pins exact versions; training is fully deterministic
+  (fixed `random_state` for split, CV folds, and models), so a clean-environment
+  rerun reproduces the reported metrics.
 
 ## Approach
 
