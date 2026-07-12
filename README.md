@@ -13,7 +13,7 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 | 5 | CI/CD pipeline & automated testing | ✅ Done |
 | 6 | Model containerization (Docker + API) | ✅ Done |
 | 7 | Production deployment (Kubernetes) | ✅ Done |
-| 8 | Monitoring & logging | ⏳ Planned |
+| 8 | Monitoring & logging | ✅ Done |
 | 9 | Documentation & reporting | ⏳ Planned |
 
 ## Project structure
@@ -38,6 +38,8 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 ├── sample_input.json          # example patient record for inference
 ├── mlflow.db / mlruns/        # local MLflow tracking store (generated, not committed)
 ├── k8s/                       # Kubernetes manifests (deployment + LoadBalancer service)
+├── monitoring/                # Prometheus config + Grafana provisioning/dashboard
+├── docker-compose.yml         # API + Prometheus + Grafana monitoring stack
 ├── Dockerfile                 # serving container (python:3.12-slim + API + model)
 ├── requirements-api.txt       # minimal serving dependencies for the image
 └── requirements.txt           # pinned dependencies (full dev/training stack)
@@ -162,6 +164,32 @@ curl -X POST http://localhost/predict \
 Self-healing: deleting a pod (`kubectl delete pod <name>`) causes the
 ReplicaSet to recreate it immediately while the second replica keeps
 serving traffic.
+
+## Monitoring & logging
+
+Every API request is logged (method, path, status, latency) and counted
+in Prometheus metrics exposed at `/metrics`:
+
+- `api_requests_total{method,path,status}` — request counts
+- `api_request_duration_seconds{method,path}` — latency histogram
+- `model_predictions_total{label}` — prediction distribution (a shift in
+  this ratio over time is a cheap data-drift signal)
+
+Bring up the full monitoring stack with one command:
+
+```bash
+docker compose up -d --build
+```
+
+| Service | URL | Notes |
+|---|---|---|
+| API | http://localhost:8000 | `/docs`, `/metrics` |
+| Prometheus | http://localhost:9090 | scrapes the API every 5s |
+| Grafana | http://localhost:3000 | login `admin`/`admin` |
+
+Grafana is auto-provisioned with the Prometheus datasource and a
+**Heart Disease API Monitoring** dashboard (request rate, p95 latency,
+status codes, prediction distribution, total predictions).
 
 ## Testing & CI/CD
 
