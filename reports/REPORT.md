@@ -189,8 +189,13 @@ The winning run is tagged `selected` and registered as
 traceable model versions. The UI is served with
 `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
-> 📷 *Screenshot:* `screenshots/mlflow_runs.png` — experiment run comparison
-> 📷 *Screenshot:* `screenshots/mlflow_model_registry.png` — registered model versions
+![MLflow run comparison — metrics side by side](../screenshots/mlflow_runs_metrics.png)
+
+*MLflow run comparison: random forest (left) vs logistic regression (right) across CV and test metrics.*
+
+![MLflow run comparison — parallel coordinates](../screenshots/mlflow_runs_viz.png)
+
+*Parallel-coordinates view of tuned hyperparameters against CV ROC-AUC.*
 
 ## 7. Model Packaging & Reproducibility
 
@@ -229,8 +234,13 @@ and PR:
 A failing test or lint error fails the run and blocks training, satisfying
 the fail-fast production-readiness requirement.
 
-> 📷 *Screenshot:* `screenshots/ci_pipeline_green.png` — successful workflow (3 jobs + artifacts)
-> 📷 *Screenshot:* `screenshots/ci_pipeline_red.png` — failing run demonstrating the pipeline blocking on errors
+![Successful CI run](../screenshots/ci_pipeline_green.png)
+
+*A green workflow run: lint, unit tests, and the gated train job with uploaded artifacts.*
+
+![Failing CI run](../screenshots/ci_pipeline_red.png)
+
+*Fail-fast demonstration: a failing test fails the run and blocks the train job.*
 
 ## 9. Model Containerization
 
@@ -261,8 +271,13 @@ curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -
 # {"prediction":0,"label":"no disease","probability_disease":0.1721}
 ```
 
-> 📷 *Screenshot:* `screenshots/docker_run_predict.png` — container running + sample prediction
-> 📷 *Screenshot:* `screenshots/swagger_ui.png` — Swagger UI at /docs
+![Docker container prediction](../screenshots/docker_run_predict.png)
+
+*The container running (healthy) and serving a sample prediction.*
+
+![Swagger UI](../screenshots/swagger_ui.png)
+
+*Interactive API documentation at `/docs`.*
 
 ## 10. Production Deployment (Kubernetes)
 
@@ -282,9 +297,13 @@ keeps serving (the health endpoint never went down). The manifests are
 portable to any cloud cluster (EKS/GKE/AKS) by pushing the image to a
 registry and updating the image reference.
 
-> 📷 *Screenshot:* `screenshots/k8s_pods_svc.png` — pods + LoadBalancer service
-> 📷 *Screenshot:* `screenshots/k8s_predict_curl.png` — prediction via the LoadBalancer
-> 📷 *Screenshot:* `screenshots/k8s_self_healing.png` — pod recreation after deletion
+![Kubernetes pods and service](../screenshots/k8s_pods_svc.png)
+
+*Two replicas Running behind the LoadBalancer service.*
+
+![Prediction via the LoadBalancer](../screenshots/k8s_predict_curl.png)
+
+*A prediction served through the Kubernetes LoadBalancer on port 80.*
 
 ## 11. Monitoring & Logging
 
@@ -303,8 +322,13 @@ datasource and a **Heart Disease API Monitoring** dashboard: request rate
 by endpoint, p95 latency, responses by status code, prediction
 distribution, and total predictions served.
 
-> 📷 *Screenshot:* `screenshots/grafana_dashboard.png` — dashboard under load
-> 📷 *Screenshot:* `screenshots/prometheus_targets.png` — scrape target up
+![Grafana dashboard](../screenshots/grafana_dashboard.png)
+
+*The provisioned Grafana dashboard under load: request rate, p95 latency, status codes, and prediction distribution.*
+
+![Prometheus targets](../screenshots/prometheus_targets.png)
+
+*Prometheus scraping the API's `/metrics` endpoint (target UP).*
 
 ## 12. Repository Structure & Deliverables
 
