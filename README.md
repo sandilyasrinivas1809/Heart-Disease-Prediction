@@ -11,7 +11,7 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 | 3 | Experiment tracking (MLflow) | ✅ Done |
 | 4 | Model packaging & reproducibility | ✅ Done |
 | 5 | CI/CD pipeline & automated testing | ✅ Done |
-| 6 | Model containerization (Docker + API) | ⏳ Planned |
+| 6 | Model containerization (Docker + API) | ✅ Done |
 | 7 | Production deployment (Kubernetes) | ⏳ Planned |
 | 8 | Monitoring & logging | ⏳ Planned |
 | 9 | Documentation & reporting | ⏳ Planned |
@@ -28,7 +28,8 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 │   ├── data_loader.py         # dataset download script + load/binarize helpers
 │   ├── preprocess.py          # reusable sklearn preprocessing pipeline
 │   ├── train.py               # training, tuning, evaluation + MLflow logging
-│   └── predict.py             # inference module: load pipeline, predict from JSON
+│   ├── predict.py             # inference module: load pipeline, predict from JSON
+│   └── api.py                 # FastAPI serving layer (/predict, /health)
 ├── models/
 │   ├── heart_disease_pipeline.joblib   # best pipeline (preprocessing + model)
 │   └── training_results.json           # tuned params, metrics, registry info
@@ -36,7 +37,9 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 ├── main.py                    # entry point: download data + train models
 ├── sample_input.json          # example patient record for inference
 ├── mlflow.db / mlruns/        # local MLflow tracking store (generated, not committed)
-└── requirements.txt           # pinned dependencies
+├── Dockerfile                 # serving container (python:3.12-slim + API + model)
+├── requirements-api.txt       # minimal serving dependencies for the image
+└── requirements.txt           # pinned dependencies (full dev/training stack)
 ```
 
 ## Setup
@@ -93,6 +96,40 @@ Browse the runs:
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 # open http://127.0.0.1:5000
 ```
+
+## Serving API (FastAPI + Docker)
+
+Run the API locally:
+
+```bash
+uvicorn api:app --app-dir src --reload
+# Swagger UI: http://127.0.0.1:8000/docs
+```
+
+Or as a Docker container:
+
+```bash
+docker build -t heart-disease-api .
+docker run -d -p 8000:8000 --name heart-api heart-disease-api
+```
+
+Endpoints:
+
+- `GET /health` — liveness/readiness probe (also wired as the Docker `HEALTHCHECK`)
+- `POST /predict` — patient record in, prediction + confidence out:
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d @sample_input.json
+# {"prediction":0,"label":"no disease","probability_disease":0.1721}
+```
+
+Input is validated with Pydantic (types, ranges, and allowed category
+levels) — malformed records get a `422` with field-level errors. All
+requests are logged with status and latency. The image installs only the
+slim serving stack (`requirements-api.txt`), copies the inference code
+and the trained pipeline, and runs as a non-root user.
 
 ## Testing & CI/CD
 
