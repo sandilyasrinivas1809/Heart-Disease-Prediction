@@ -1,3 +1,5 @@
+fastapi==0.121.3
+httpx==0.28.1
 joblib==1.5.2
 matplotlib==3.10.7
 mlflow==3.14.0
@@ -8,3 +10,4 @@ ruff==0.15.21
 scikit-learn==1.7.2
 seaborn==0.13.2
 ucimlrepo==0.0.7
+uvicorn==0.38.0
