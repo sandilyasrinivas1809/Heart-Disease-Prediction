@@ -11,7 +11,6 @@ Downstream code binarizes this into a `target` column (0/1).
 from pathlib import Path
 
 import pandas as pd
-from ucimlrepo import fetch_ucirepo
 
 UCI_DATASET_ID = 45  # Heart Disease (Cleveland)
 RAW_DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "heart_disease.csv"
@@ -24,6 +23,9 @@ TARGET_COLUMN = "target"
 
 def download_dataset(path: Path = RAW_DATA_PATH) -> pd.DataFrame:
     """Fetch the dataset from the UCI repository and persist it as CSV."""
+    # imported lazily so the serving container doesn't need ucimlrepo
+    from ucimlrepo import fetch_ucirepo
+
     heart_disease = fetch_ucirepo(id=UCI_DATASET_ID)
     df = pd.concat([heart_disease.data.features, heart_disease.data.targets], axis=1)
     path.parent.mkdir(parents=True, exist_ok=True)
