@@ -1,1 +1,83 @@
-# Heart-Disease-Prediction
+# Heart Disease Prediction
+
+End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks, and deploys a machine learning classifier predicting the risk of heart disease from patient health data, using the [Heart Disease UCI dataset](https://archive.ics.uci.edu/dataset/45/heart+disease) (Cleveland, 303 patients, 13 clinical features).
+
+## Project status
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Data acquisition & EDA | ✅ Done |
+| 2 | Feature engineering & model development | ✅ Done |
+| 3 | Experiment tracking (MLflow) | ⏳ Planned |
+| 4 | Model packaging & reproducibility | ⏳ Planned |
+| 5 | CI/CD pipeline & automated testing | ⏳ Planned |
+| 6 | Model containerization (Docker + API) | ⏳ Planned |
+| 7 | Production deployment (Kubernetes) | ⏳ Planned |
+| 8 | Monitoring & logging | ⏳ Planned |
+| 9 | Documentation & reporting | ⏳ Planned |
+
+## Project structure
+
+```
+├── data/raw/                  # raw dataset CSV (downloaded, not committed)
+├── notebooks/
+│   └── 01_eda.ipynb           # exploratory data analysis with findings
+├── src/
+│   ├── data_loader.py         # dataset download script + load/binarize helpers
+│   ├── preprocess.py          # reusable sklearn preprocessing pipeline
+│   └── train.py               # model training, tuning, and evaluation
+├── models/
+│   ├── heart_disease_pipeline.joblib   # best pipeline (preprocessing + model)
+│   └── training_results.json           # tuned params and metrics per model
+├── reports/figures/           # EDA and evaluation plots
+├── main.py                    # entry point: download data + train models
+└── requirements.txt           # pinned dependencies
+```
+
+## Setup
+
+Requires Python 3.12+.
+
+```bash
+git clone https://github.com/sandilyasrinivas1809/Heart-Disease-Prediction.git
+cd Heart-Disease-Prediction
+python -m venv .venv
+.venv\Scripts\activate        # Windows (source .venv/bin/activate on Linux/macOS)
+pip install -r requirements.txt
+```
+
+## Usage
+
+Run the full pipeline (download + train + evaluate):
+
+```bash
+python main.py
+```
+
+Or run the steps individually:
+
+```bash
+python src/data_loader.py     # download raw dataset to data/raw/
+python src/train.py           # train, tune, evaluate, save best pipeline
+```
+
+Explore the data analysis in `notebooks/01_eda.ipynb` (executed outputs are committed).
+
+## Approach
+
+**Data.** The raw UCI target `num` (0–4 disease severity) is binarized into `target` (0 = no disease, 1 = disease present). The dataset has only 6 missing cells (`ca`, `thal`), which are imputed rather than dropped.
+
+**Preprocessing.** A sklearn `ColumnTransformer` handles median imputation + standard scaling for the 5 numeric features and mode imputation + one-hot encoding for the 8 categorical features. It is wrapped in a single `Pipeline` with the model so the exact same transformations apply at inference time.
+
+**Models.** Logistic Regression and Random Forest, each tuned with `GridSearchCV` over 5-fold stratified cross-validation (ROC-AUC scoring), then evaluated on a stratified 20% held-out test set.
+
+## Results
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| **Logistic Regression** (C=1, L1) | **0.869** | 0.833 | 0.893 | 0.862 | **0.959** |
+| Random Forest (max_depth=4) | 0.853 | 0.806 | 0.893 | 0.847 | 0.948 |
+
+The logistic regression pipeline is selected and saved to `models/heart_disease_pipeline.joblib`. Confusion matrices and ROC curves are in `reports/figures/`.
+
+Key EDA findings: near-balanced classes (54/46), strongest predictors are `thal`, `ca`, `oldpeak`, `cp`, `exang`, and `thalach`; classic risk factors `chol` and `trestbps` separate the classes only weakly in this cohort. Full analysis with visualizations in the EDA notebook.
