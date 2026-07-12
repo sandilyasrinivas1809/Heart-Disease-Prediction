@@ -14,7 +14,7 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 | 6 | Model containerization (Docker + API) | ✅ Done |
 | 7 | Production deployment (Kubernetes) | ✅ Done |
 | 8 | Monitoring & logging | ✅ Done |
-| 9 | Documentation & reporting | ⏳ Planned |
+| 9 | Documentation & reporting | ✅ Report done (screenshots + demo video pending) |
 
 ## Project structure
 
@@ -33,7 +33,8 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 ├── models/
 │   ├── heart_disease_pipeline.joblib   # best pipeline (preprocessing + model)
 │   └── training_results.json           # tuned params, metrics, registry info
-├── reports/figures/           # EDA and evaluation plots
+├── reports/                   # final report (REPORT.md) + EDA/evaluation figures
+├── screenshots/               # report screenshots (see screenshots/README.md)
 ├── main.py                    # entry point: download data + train models
 ├── sample_input.json          # example patient record for inference
 ├── mlflow.db / mlruns/        # local MLflow tracking store (generated, not committed)
