@@ -10,7 +10,7 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 | 2 | Feature engineering & model development | ✅ Done |
 | 3 | Experiment tracking (MLflow) | ✅ Done |
 | 4 | Model packaging & reproducibility | ✅ Done |
-| 5 | CI/CD pipeline & automated testing | ⏳ Planned |
+| 5 | CI/CD pipeline & automated testing | ✅ Done |
 | 6 | Model containerization (Docker + API) | ⏳ Planned |
 | 7 | Production deployment (Kubernetes) | ⏳ Planned |
 | 8 | Monitoring & logging | ⏳ Planned |
@@ -22,6 +22,8 @@ End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks
 ├── data/raw/                  # raw dataset CSV (downloaded, not committed)
 ├── notebooks/
 │   └── 01_eda.ipynb           # exploratory data analysis with findings
+├── .github/workflows/ci.yml  # CI pipeline: lint → test → train + artifacts
+├── tests/                     # pytest unit tests (data, preprocessing, training, inference)
 ├── src/
 │   ├── data_loader.py         # dataset download script + load/binarize helpers
 │   ├── preprocess.py          # reusable sklearn preprocessing pipeline
@@ -91,6 +93,26 @@ Browse the runs:
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 # open http://127.0.0.1:5000
 ```
+
+## Testing & CI/CD
+
+Run the checks locally:
+
+```bash
+ruff check .    # linting
+pytest          # 16 unit tests: data loading, preprocessing, training, inference
+```
+
+Every push and pull request triggers the GitHub Actions pipeline
+(`.github/workflows/ci.yml`):
+
+1. **Lint** — `ruff check` over the whole repo
+2. **Unit tests** — `pytest` against the pinned requirements
+3. **Train** — runs only if lint and tests pass; downloads the dataset,
+   retrains both models, and uploads the trained pipeline, metrics JSON,
+   evaluation figures, and the MLflow tracking store as workflow artifacts
+
+Any lint error or failing test fails the pipeline and blocks the train job.
 
 ## Model packaging & reproducibility
 
