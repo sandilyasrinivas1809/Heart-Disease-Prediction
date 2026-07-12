@@ -1,0 +1,7 @@
+# Minimal dependencies for the serving container (no training/tracking stack)
+fastapi==0.121.3
+joblib==1.5.2
+numpy==2.3.5
+pandas==2.3.3
+scikit-learn==1.7.2
+uvicorn==0.38.0
