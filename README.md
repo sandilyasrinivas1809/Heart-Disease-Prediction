@@ -2,20 +2,6 @@
 
 End-to-end MLOps project (BITS AIMLCZG523 — Assignment 01) that builds, tracks, and deploys a machine learning classifier predicting the risk of heart disease from patient health data, using the [Heart Disease UCI dataset](https://archive.ics.uci.edu/dataset/45/heart+disease) (Cleveland, 303 patients, 13 clinical features).
 
-## Project status
-
-| # | Task | Status |
-|---|------|--------|
-| 1 | Data acquisition & EDA | ✅ Done |
-| 2 | Feature engineering & model development | ✅ Done |
-| 3 | Experiment tracking (MLflow) | ✅ Done |
-| 4 | Model packaging & reproducibility | ✅ Done |
-| 5 | CI/CD pipeline & automated testing | ✅ Done |
-| 6 | Model containerization (Docker + API) | ✅ Done |
-| 7 | Production deployment (Kubernetes) | ✅ Done |
-| 8 | Monitoring & logging | ✅ Done |
-| 9 | Documentation & reporting | ✅ Report done (screenshots + demo video pending) |
-
 ## Project structure
 
 ```
